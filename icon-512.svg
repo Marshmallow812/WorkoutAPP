@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="80" fill="#1a0d2e"/>
+  <rect x="42" y="42" width="428" height="428" rx="52" fill="#0d0d0d"/>
+  <text x="256" y="306" font-family="Arial, sans-serif" font-size="156" font-weight="900" text-anchor="middle" fill="#c4ff3d">ATG</text>
+  <rect x="96" y="368" width="320" height="16" rx="8" fill="#c4ff3d"/>
+</svg>
