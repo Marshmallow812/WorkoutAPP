@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#09090b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ATG">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <title>ATG Tracker</title>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- HOME -->
+  <section id="screen-home" class="screen active">
+    <header class="topbar">
+      <h1>ATG Tracker</h1>
+      <button class="icon-btn" data-nav="stats" aria-label="Stats">📊</button>
+      <button class="icon-btn" data-nav="settings" aria-label="Settings">⚙️</button>
+    </header>
+
+    <div class="floor-card">
+      <div class="floor-label">Aktueller Floor</div>
+      <div class="floor-value" id="floorValue">—</div>
+      <div class="floor-sub" id="floorWeakest">—</div>
+      <div class="floor-sub" id="floorRemaining">—</div>
+    </div>
+
+    <button class="cta" id="btnStartWorkout">Heute trainieren →</button>
+
+    <div class="bw-quick">
+      <div class="bw-label">Körpergewicht heute</div>
+      <div class="bw-input-row">
+        <button class="bw-step" data-bw-step="-0.5">−</button>
+        <input type="number" id="homeBwInput" step="0.1" inputmode="decimal">
+        <span class="bw-unit">kg</span>
+        <button class="bw-step" data-bw-step="0.5">+</button>
+        <button class="bw-save" id="btnHomeBwSave">Loggen</button>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-tile">
+        <div class="stat-label">Letzte Session</div>
+        <div class="stat-value" id="statLast">—</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-label">Streak</div>
+        <div class="stat-value" id="statStreak">0</div>
+      </div>
+    </div>
+
+    <h2 class="section-h">Alle Übungen</h2>
+    <div id="exerciseList" class="exercise-list"></div>
+  </section>
+
+  <!-- WORKOUT -->
+  <section id="screen-workout" class="screen">
+    <header class="topbar">
+      <button class="icon-btn" data-nav="home" aria-label="Back">←</button>
+      <h1 id="workoutTitle">Workout</h1>
+      <button class="icon-btn" id="btnTimer" aria-label="Timer">⏱</button>
+    </header>
+
+    <div class="workout-toggle">
+      <button class="tog-btn" data-wt="A">Workout A</button>
+      <button class="tog-btn" data-wt="B">Workout B</button>
+    </div>
+
+    <div id="workoutExercises" class="workout-list"></div>
+
+    <button class="cta cta-finish" id="btnFinishWorkout">Workout abschließen</button>
+  </section>
+
+  <!-- STATS -->
+  <section id="screen-stats" class="screen">
+    <header class="topbar">
+      <button class="icon-btn" data-nav="home" aria-label="Back">←</button>
+      <h1>Statistik</h1>
+      <span></span>
+    </header>
+
+    <h2 class="section-h">Körpergewicht</h2>
+    <div class="chart-box"><canvas id="chartBw"></canvas></div>
+
+    <h2 class="section-h">Floor History</h2>
+    <div class="chart-box"><canvas id="chartFloor"></canvas></div>
+
+    <h2 class="section-h">Progress aller Übungen</h2>
+    <div class="chart-box"><canvas id="chartProgress"></canvas></div>
+
+    <h2 class="section-h">Volumen pro Woche</h2>
+    <div class="chart-box"><canvas id="chartVolume"></canvas></div>
+
+    <h2 class="section-h">Time at Floor</h2>
+    <div id="floorTimeList" class="floor-time-list"></div>
+
+    <h2 class="section-h">Pro Übung</h2>
+    <select id="exerciseChartSelect" class="select"></select>
+    <div class="chart-box"><canvas id="chartExercise"></canvas></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="screen-settings" class="screen">
+    <header class="topbar">
+      <button class="icon-btn" data-nav="home" aria-label="Back">←</button>
+      <h1>Settings</h1>
+      <span></span>
+    </header>
+
+    <div class="setting-block">
+      <label>Körpergewicht (kg)</label>
+      <input type="number" id="setBodyweight" step="0.5" inputmode="decimal">
+      <button class="btn-sec" id="btnSaveBodyweight">Speichern + Standards skalieren</button>
+    </div>
+
+    <div class="setting-block">
+      <label>Default Timer (Sekunden)</label>
+      <input type="number" id="setTimer" step="5" inputmode="numeric">
+      <button class="btn-sec" id="btnSaveTimer">Speichern</button>
+    </div>
+
+    <h2 class="section-h">Übungen</h2>
+    <button class="btn-sec" id="btnAddExercise">+ Übung hinzufügen</button>
+    <div id="exerciseEditList" class="exercise-edit-list"></div>
+
+    <h2 class="section-h">Daten</h2>
+    <button class="btn-sec" id="btnExport">Export JSON</button>
+    <label class="btn-sec" for="importFile">Import JSON</label>
+    <input type="file" id="importFile" accept="application/json" style="display:none">
+    <button class="btn-danger" id="btnReset">Reset auf Initialdaten</button>
+  </section>
+
+  <!-- TIMER OVERLAY -->
+  <div id="timerOverlay" class="overlay hidden">
+    <div class="timer-wrap">
+      <div class="timer-circle">
+        <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" stroke="#26262b" stroke-width="6" fill="none"/><circle id="timerArc" cx="100" cy="100" r="90" stroke="#f5b840" stroke-width="6" fill="none" stroke-dasharray="565.48" stroke-dashoffset="0" transform="rotate(-90 100 100)" stroke-linecap="round"/></svg>
+        <div class="timer-digits" id="timerDigits">90</div>
+      </div>
+      <div class="timer-presets">
+        <button data-sec="60">60</button>
+        <button data-sec="90">90</button>
+        <button data-sec="120">120</button>
+        <button data-sec="180">180</button>
+      </div>
+      <div class="timer-actions">
+        <button class="btn-sec" id="btnTimerPause">Pause</button>
+        <button class="btn-sec" id="btnTimerReset">Reset</button>
+        <button class="btn-sec" id="btnTimerClose">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXERCISE EDIT MODAL -->
+  <div id="editModal" class="overlay hidden">
+    <div class="modal-card">
+      <h2 id="editModalTitle">Übung bearbeiten</h2>
+      <div id="editModalBody"></div>
+      <div class="modal-actions">
+        <button class="btn-sec" id="btnEditCancel">Abbrechen</button>
+        <button class="btn-danger" id="btnEditDelete">Löschen</button>
+        <button class="cta" id="btnEditSave">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INFO MODAL -->
+  <div id="infoModal" class="overlay hidden">
+    <div class="modal-card">
+      <h2 id="infoTitle">Übungs-Info</h2>
+      <div id="infoBody"></div>
+      <div class="modal-actions">
+        <button class="cta" id="btnInfoClose">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUMMARY MODAL -->
+  <div id="summaryModal" class="overlay hidden">
+    <div class="modal-card">
+      <h2 id="summaryTitle">Zusammenfassung</h2>
+      <div id="summaryBody"></div>
+      <div class="modal-actions">
+        <button class="cta" id="btnSummaryClose">OK</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
